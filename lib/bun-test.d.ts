@@ -8,6 +8,6 @@ declare module 'bun:test' {
   }
 
   export const describe: (name: string, body: () => void) => void;
-  export const test: (name: string, body: () => void) => void;
+  export const test: (name: string, body: () => void | Promise<void>) => void;
   export const expect: (actual: unknown) => Matchers;
 }
