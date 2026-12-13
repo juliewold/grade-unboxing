@@ -13,7 +13,7 @@ export class CaseSound {
 
   public constructor() {
     const AudioCtor = audioGlobals.AudioContext ?? audioGlobals.webkitAudioContext;
-    this.context = AudioCtor === undefined ? null : new AudioCtor();
+    this.context = AudioCtor ? new AudioCtor() : null;
   }
 
   public tick(): void {

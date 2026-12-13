@@ -7,7 +7,7 @@ export type PassKey = (typeof PASS_KEYS)[number];
 export type PassFailKey = PassKey | 'fail';
 export type CardKey = LetterGrade | PassFailKey;
 
-const PASS_TEXT_TO_KEY: readonly [RegExp, PassKey][] = [
+const PASS_TEXT_TO_KEY: ReadonlyArray<[RegExp, PassKey]> = [
   [/^bestått$/iu, 'passB'],
   [/^greidd$/iu, 'passGreidd'],
   [/^passed$/iu, 'passP'],
@@ -15,7 +15,7 @@ const PASS_TEXT_TO_KEY: readonly [RegExp, PassKey][] = [
   [/^approved$/iu, 'passApproved'],
 ];
 
-const RESOLVED_TEXT_TO_KEY: readonly [RegExp, CardKey][] = [
+const RESOLVED_TEXT_TO_KEY: ReadonlyArray<[RegExp, CardKey]> = [
   ...PASS_TEXT_TO_KEY,
   [/^(?:ikke|ikkje)\s+(?:godkjent|godkjend)$/iu, 'fail'],
 ];

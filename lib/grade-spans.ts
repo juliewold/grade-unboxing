@@ -4,7 +4,7 @@ const PROCESSED_ATTRIBUTE = 'unboxed';
 export type OpenCaseHandler = (span: HTMLElement, realGrade: string) => void;
 
 function replaceGrade(span: HTMLElement, onOpen: OpenCaseHandler): void {
-  if (span.dataset[PROCESSED_ATTRIBUTE] !== undefined) {
+  if (typeof span.dataset[PROCESSED_ATTRIBUTE] === 'string') {
     return;
   }
   span.dataset[PROCESSED_ATTRIBUTE] = 'true';

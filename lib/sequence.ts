@@ -15,7 +15,7 @@ const LETTER_WEIGHTS: Readonly<Record<LetterGrade, number>> = {
 };
 
 export interface CardSequence {
-  cards: (CardKey | null)[];
+  cards: Array<CardKey | null>;
   revealIndex: number;
 }
 
@@ -27,10 +27,7 @@ function shuffle<T>(items: readonly T[]): T[] {
   const remaining = [...items];
   const result: T[] = [];
   while (remaining.length > 0) {
-    const [item] = remaining.splice(randomInt(0, remaining.length - 1), 1);
-    if (item !== undefined) {
-      result.push(item);
-    }
+    result.push(...remaining.splice(randomInt(0, remaining.length - 1), 1));
   }
   return result;
 }
@@ -82,7 +79,7 @@ export function buildSequence(
     finalKey !== null && isPassFailKey(finalKey)
       ? passFailFiller(finalKey, passAlternatives, fillerCount)
       : letterFiller(fillerCount);
-  const cards: (CardKey | null)[] = [
+  const cards: Array<CardKey | null> = [
     ...filler.slice(0, revealIndex),
     finalKey,
     ...filler.slice(revealIndex),

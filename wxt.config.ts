@@ -1,6 +1,6 @@
 import { defineConfig } from 'wxt';
 
-export default defineConfig({
+const config: ReturnType<typeof defineConfig> = defineConfig({
   manifest: {
     browser_specific_settings: {
       gecko: {
@@ -22,3 +22,5 @@ export default defineConfig({
     ],
   },
 });
+
+export default config;

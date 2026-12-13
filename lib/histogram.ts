@@ -20,7 +20,7 @@ function buildRequestBody(form: HTMLFormElement, button: HTMLButtonElement): URL
 function parseScaleLabels(xml: string): string[] | null {
   const jsonGroups: Partial<Record<'json', string>> = JSON_STRING_PATTERN.exec(xml)?.groups ?? {};
   const { json } = jsonGroups;
-  if (json === undefined || json.length === 0) {
+  if (typeof json !== 'string' || json.length === 0) {
     return null;
   }
 
