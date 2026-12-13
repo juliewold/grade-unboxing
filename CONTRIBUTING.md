@@ -22,7 +22,7 @@ Run these from the repository root. Use `bun`, not `npm`.
 
 `bun run check` must pass before any commit. It runs `tsrs --noEmit`, `oxlint --type-aware --deny-warnings .`, `oxfmt --check .` and the unit tests.
 
-Unit tests use `bun:test` and sit next to the code as `lib/*.test.ts`. They cover the grade classification in `lib/grades.ts`, the card sequencing in `lib/sequence.ts`, and the icon build and icon geometry in `build/render-icons.ts`. They do not cover the DOM code (`lib/wheel.ts`, `lib/histogram.ts`, the content script). The `bun:test` types are declared in `lib/bun-test.d.ts`, which oxlint ignores. Tests do not prove that the animation or grade detection works on the live page, which still needs manual use in the browser.
+Unit tests use `bun:test` and sit next to the code as `lib/*.test.ts`. They cover the grade classification in `lib/grades.ts`, the card sequencing in `lib/sequence.ts`, and the histogram request parameters in `lib/histogram.ts`, and the icon build and icon geometry in `build/render-icons.ts`. They do not cover the rest of the DOM code (`lib/wheel.ts`, the content script). The `bun:test` types are declared in `lib/bun-test.d.ts`, which oxlint ignores. Tests do not prove that the animation or grade detection works on the live page, which still needs manual use in the browser.
 
 ## Layout
 
