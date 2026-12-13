@@ -1,3 +1,21 @@
+@media (min-width: 769px) {
+  .col6Resultat .infoLinje {
+    text-align: center;
+  }
+}
+
+.col6Resultat .infoLinje span:not([data-unboxed]) {
+  visibility: hidden;
+}
+
+.col6Resultat:has(
+    .infoLinje span:not(.gu-revealed):not(:empty),
+    .infoLinje span[data-unboxed]:not(.gu-revealed)
+  )
+  button.statistikkButton {
+  display: none;
+}
+
 .gu-overlay {
   position: fixed;
   inset: 0;

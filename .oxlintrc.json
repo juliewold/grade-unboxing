@@ -282,6 +282,12 @@
         "import/no-default-export": "off",
         "import/no-anonymous-default-export": "off"
       }
+    },
+    {
+      "files": ["build/**/*.ts"],
+      "rules": {
+        "import/no-nodejs-modules": "off"
+      }
     }
   ],
   "env": {
