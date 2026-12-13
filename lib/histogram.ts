@@ -2,22 +2,43 @@ const HISTOGRAM_RENDER_TARGET = 'histogramPopup:popup';
 const JSON_STRING_PATTERN = /var jsonString\s*=\s*'(?<json>[^']*)'/u;
 const LABEL_PATTERN = /"x":\s*"(?<label>[^"]+)"/gu;
 
-function buildRequestBody(form: HTMLFormElement, button: HTMLButtonElement): URLSearchParams {
+export type FacesNamespace = 'javax' | 'jakarta';
+
+const DEFAULT_NAMESPACE: FacesNamespace = 'javax';
+
+export function detectFacesNamespace(names: Iterable<string>): FacesNamespace {
+  for (const name of names) {
+    if (name.startsWith('jakarta.faces.')) {
+      return 'jakarta';
+    }
+    if (name.startsWith('javax.faces.')) {
+      return 'javax';
+    }
+  }
+  return DEFAULT_NAMESPACE;
+}
+
+export function buildRequestBody(
+  fields: Iterable<[string, FormDataEntryValue]>,
+  buttonId: string,
+): URLSearchParams {
   const body = new URLSearchParams();
-  for (const [name, value] of new FormData(form)) {
+  const entries = [...fields];
+  for (const [name, value] of entries) {
     if (typeof value === 'string') {
       body.append(name, value);
     }
   }
-  body.append('jakarta.faces.partial.ajax', 'true');
-  body.append('jakarta.faces.source', button.id);
-  body.append('jakarta.faces.partial.execute', button.id);
-  body.append('jakarta.faces.partial.render', HISTOGRAM_RENDER_TARGET);
-  body.append(button.id, button.id);
+  const namespace = detectFacesNamespace(entries.map(([name]) => name));
+  body.append(`${namespace}.faces.partial.ajax`, 'true');
+  body.append(`${namespace}.faces.source`, buttonId);
+  body.append(`${namespace}.faces.partial.execute`, buttonId);
+  body.append(`${namespace}.faces.partial.render`, HISTOGRAM_RENDER_TARGET);
+  body.append(buttonId, buttonId);
   return body;
 }
 
-function parseScaleLabels(xml: string): string[] | null {
+export function parseScaleLabels(xml: string): string[] | null {
   const jsonGroups: Partial<Record<'json', string>> = JSON_STRING_PATTERN.exec(xml)?.groups ?? {};
   const { json } = jsonGroups;
   if (typeof json !== 'string' || json.length === 0) {
@@ -38,7 +59,7 @@ export async function fetchScaleLabels(statsButton: HTMLButtonElement): Promise<
   }
 
   const response = await fetch(form.action || location.href, {
-    body: buildRequestBody(form, statsButton),
+    body: buildRequestBody(new FormData(form), statsButton.id),
     credentials: 'same-origin',
     headers: { 'Faces-Request': 'partial/ajax', 'X-Requested-With': 'XMLHttpRequest' },
     method: 'POST',
