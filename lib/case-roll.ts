@@ -62,7 +62,7 @@ export class CaseRoll {
   private readonly endStepMs: number;
   private readonly sound: CaseSound;
   private index = 0;
-  private timer: number | undefined;
+  private timer: ReturnType<typeof setTimeout> | undefined;
   private revealed = false;
   private closed = false;
 

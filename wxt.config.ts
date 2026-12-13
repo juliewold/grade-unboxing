@@ -1,6 +1,12 @@
 import { defineConfig } from 'wxt';
+import { ICON_SIZES, renderIcons } from './build/render-icons';
+
+const icons = Object.fromEntries(ICON_SIZES.map((size) => [size, `icon/${size}.png`]));
 
 const config: ReturnType<typeof defineConfig> = defineConfig({
+  hooks: {
+    'build:done': renderIcons,
+  },
   manifest: {
     browser_specific_settings: {
       gecko: {
@@ -13,6 +19,7 @@ const config: ReturnType<typeof defineConfig> = defineConfig({
     },
     description:
       'Hide numeric/letter grades on studentweb and replace them with a CS:GO-style case-opening animation.',
+    icons,
     name: 'Grade Unboxing',
     web_accessible_resources: [
       {
