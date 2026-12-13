@@ -1,6 +1,6 @@
 {
   "name": "grade-unboxing",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Hide numeric/letter grades on studentweb and replace them with a case-opening animation.",
   "type": "module",
