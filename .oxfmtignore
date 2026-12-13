@@ -1,0 +1,6 @@
+# Local, git-ignored files and build output; not project source.
+.claude/
+.output/
+.wxt/
+.husky/_/
+node_modules/

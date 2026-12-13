@@ -26,6 +26,9 @@ Browser extension (Chrome and Firefox, built with WXT) that hides grades on http
 | `bun run zip`           | Package Chrome build                        |
 | `bun run zip:firefox`   | Package Firefox build and sources           |
 | `bun run compile`       | Type check                                  |
+| `bun run lint`          | Strict lint (oxlint, type-aware)            |
+| `bun run format`        | Format sources (oxfmt)                      |
+| `bun run check`         | Type check, lint and format check           |
 
 ## Layout
 
