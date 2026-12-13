@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { buildRequestBody, detectFacesNamespace } from './histogram';
+import { buildRequestBody, detectFacesNamespace, parseScaleLabels } from './histogram';
 
 const BUTTON_ID = 'form:statsButton';
 
@@ -50,5 +50,24 @@ describe('detectFacesNamespace', () => {
   test('detects javax and jakarta from field names', () => {
     expect(detectFacesNamespace(['javax.faces.ViewState'])).toBe('javax');
     expect(detectFacesNamespace(['jakarta.faces.ViewState'])).toBe('jakarta');
+  });
+});
+
+describe('parseScaleLabels', () => {
+  test('returns the x labels in page order', () => {
+    const xml = `<script>var jsonString = '[{"x": "Greidd", "y": 3},{"x": "Ikkje greidd", "y": 1}]';</script>`;
+    expect(parseScaleLabels(xml)).toEqual(['Greidd', 'Ikkje greidd']);
+  });
+
+  test('returns null when the page has no jsonString variable', () => {
+    expect(parseScaleLabels('<html></html>')).toBeNull();
+  });
+
+  test('returns null when jsonString is empty', () => {
+    expect(parseScaleLabels("var jsonString = '';")).toBeNull();
+  });
+
+  test('returns null when jsonString has no x labels', () => {
+    expect(parseScaleLabels("var jsonString = '[]';")).toBeNull();
   });
 });

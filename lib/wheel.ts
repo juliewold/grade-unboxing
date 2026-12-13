@@ -12,6 +12,23 @@ export interface Wheel {
   readonly passAlternatives: readonly PassKey[];
 }
 
+export function wheelFromScaleLabels(
+  labels: readonly string[] | null,
+  fallbackAlternatives: readonly PassKey[],
+): Wheel {
+  const scalePassKeys = (labels ?? [])
+    .map((label) => passKeyForScaleLabel(label))
+    .filter((key): key is PassKey => key !== null);
+  const hasLetter = (labels ?? []).some((label) => isLetterGrade(label.trim()));
+  if (hasLetter) {
+    return { finalKey: 'F', passAlternatives: fallbackAlternatives };
+  }
+  if (scalePassKeys.length > 0) {
+    return { finalKey: 'fail', passAlternatives: scalePassKeys };
+  }
+  return { finalKey: 'F', passAlternatives: fallbackAlternatives };
+}
+
 async function resolveFromScale(
   span: HTMLElement,
   fallbackAlternatives: readonly PassKey[],
@@ -21,19 +38,7 @@ async function resolveFromScale(
       .closest<HTMLElement>('.col6Resultat')
       ?.querySelector<HTMLButtonElement>('button.statistikkButton') ?? null;
   const labels = statsButton ? await fetchScaleLabels(statsButton).catch(() => null) : null;
-  if (labels === null) {
-    return { finalKey: 'fail', passAlternatives: fallbackAlternatives };
-  }
-  if (labels.some((label) => isLetterGrade(label.trim()))) {
-    return { finalKey: 'F', passAlternatives: fallbackAlternatives };
-  }
-  const scalePassKeys = labels
-    .map((label) => passKeyForScaleLabel(label))
-    .filter((key): key is PassKey => key !== null);
-  return {
-    finalKey: 'fail',
-    passAlternatives: scalePassKeys.length > 0 ? scalePassKeys : fallbackAlternatives,
-  };
+  return wheelFromScaleLabels(labels, fallbackAlternatives);
 }
 
 export async function resolveWheel(span: HTMLElement, realGrade: string): Promise<Wheel> {

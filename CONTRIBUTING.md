@@ -22,7 +22,14 @@ Run these from the repository root. Use `bun`, not `npm`.
 
 `bun run check` must pass before any commit. It runs `tsrs --noEmit`, `oxlint --type-aware --deny-warnings .`, `oxfmt --check .` and the unit tests.
 
-Unit tests use `bun:test` and sit next to the code as `lib/*.test.ts`. They cover the grade classification in `lib/grades.ts`, the card sequencing in `lib/sequence.ts`, and the histogram request parameters in `lib/histogram.ts`, and the icon build and icon geometry in `build/render-icons.ts`. They do not cover the rest of the DOM code (`lib/wheel.ts`, the content script). The `bun:test` types are declared in `lib/bun-test.d.ts`, which oxlint ignores. Tests do not prove that the animation or grade detection works on the live page, which still needs manual use in the browser.
+Unit tests use `bun:test` and sit next to the code as `lib/*.test.ts`. They cover the grade classification in `lib/grades.ts`, the card sequencing in `lib/sequence.ts`, the scale-label parsing and request parameters in `lib/histogram.ts`, the scale decision in `lib/wheel.ts` (`wheelFromScaleLabels`), and the icon build and icon geometry in `build/render-icons.ts`. They do not cover the rest of the DOM code (the content script and the scale lookup in `lib/wheel.ts`). The `bun:test` types are declared in `lib/bun-test.d.ts`, which oxlint ignores. Tests do not prove that the animation or grade detection works on the live page, which still needs manual use in the browser.
+
+## Tests
+
+- Every bug fix adds a regression test. The test must fail on the old code and pass on the fix. Check this before you commit.
+- Put decision logic in pure functions, such as `wheelFromScaleLabels`, so that tests can run it without the DOM or the network.
+- Each grade scale path needs a test: A-F (letters), Pass/Fail (Norwegian and English), and the fallback when the scale cannot be loaded or has no known label.
+- Do not weaken or delete a test to get `bun run check` to pass.
 
 ## Layout
 
