@@ -1,3 +1,13 @@
+@media (min-width: 769px) {
+  .col6Resultat .infoLinje {
+    text-align: center;
+  }
+}
+
+.col6Resultat .infoLinje span:not([data-unboxed]) {
+  visibility: hidden;
+}
+
 .gu-overlay {
   position: fixed;
   inset: 0;

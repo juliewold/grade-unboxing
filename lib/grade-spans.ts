@@ -44,9 +44,12 @@ function replaceGrade(span: HTMLElement, onOpen: OpenCaseHandler): void {
   if (typeof span.dataset[PROCESSED_ATTRIBUTE] === 'string') {
     return;
   }
+  const realGrade = span.textContent.trim();
+  if (realGrade === '') {
+    return;
+  }
   span.dataset[PROCESSED_ATTRIBUTE] = 'true';
 
-  const realGrade = span.textContent.trim();
   const pageClasses = [...span.classList];
   span.replaceChildren();
   keepClasses(span, pageClasses);
