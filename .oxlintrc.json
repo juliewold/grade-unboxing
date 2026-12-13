@@ -1,5 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": ["lib/bun-test.d.ts"],
   "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "eslint"],
   "categories": {
     "correctness": "error",
