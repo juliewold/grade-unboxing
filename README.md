@@ -35,9 +35,10 @@ Browser extension (Chrome and Firefox, built with WXT) that hides grades on http
 - `entrypoints/content/` content script entry and stylesheet
 - `lib/` grade detection (`grades`, `histogram`, `wheel`), card sequencing (`sequence`), the roll and overlay (`case-animation`, `case-roll`), sound and confetti
 - `public/assets/grades/` grade card artwork
-- `public/icon/` extension icons
+- `build/icon.svg` extension icon source. `build/render-icons.ts` renders it to PNG (16, 32, 48, 96, 128 px) at build time
 - `wxt.config.ts` manifest settings
 
 ## Notes
 
+- Icons are rendered during `build` and `zip` only. `bun run dev` does not create them, so the toolbar icon may be missing in development mode.
 - Gecko ID is a placeholder (`grade-unboxing@example.com`). Replace it before signing for addons.mozilla.org.

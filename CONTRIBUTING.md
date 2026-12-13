@@ -22,7 +22,7 @@ Run these from the repository root. Use `bun`, not `npm`.
 
 `bun run check` must pass before any commit. It runs `tsrs --noEmit`, `oxlint --type-aware --deny-warnings .`, `oxfmt --check .` and the unit tests.
 
-Unit tests use `bun:test` and sit next to the code as `lib/*.test.ts`. They cover the grade classification in `lib/grades.ts` and the card sequencing in `lib/sequence.ts`. They do not cover the DOM code (`lib/wheel.ts`, `lib/histogram.ts`, the content script). The `bun:test` types are declared in `lib/bun-test.d.ts`, which oxlint ignores. Tests do not prove that the animation or grade detection works on the live page, which still needs manual use in the browser.
+Unit tests use `bun:test` and sit next to the code as `lib/*.test.ts`. They cover the grade classification in `lib/grades.ts`, the card sequencing in `lib/sequence.ts`, and the icon build and icon geometry in `build/render-icons.ts`. They do not cover the DOM code (`lib/wheel.ts`, `lib/histogram.ts`, the content script). The `bun:test` types are declared in `lib/bun-test.d.ts`, which oxlint ignores. Tests do not prove that the animation or grade detection works on the live page, which still needs manual use in the browser.
 
 ## Layout
 
@@ -31,7 +31,8 @@ Unit tests use `bun:test` and sit next to the code as `lib/*.test.ts`. They cove
 - `lib/sequence.ts`: card sequencing.
 - `lib/case-animation.ts`, `lib/case-roll.ts`: roll and overlay.
 - `lib/sound.ts`, `lib/confetti.ts`: sound and confetti.
-- `public/assets/grades/`: grade card artwork (SVG). `public/icon/`: extension icons.
+- `public/assets/grades/`: grade card artwork (SVG). `build/icon.svg`: extension icon source. The build renders it to `icon/<size>.png` (16, 32, 48, 96, 128) in the output folder. Do not add PNG icons to `public/icon/`.
+- `build/`: build-time helpers (icon rendering and its tests).
 - `wxt.config.ts`: manifest settings.
 
 Do not edit these. They are generated or installed:
@@ -62,6 +63,7 @@ The linter enforces most rules. Run `bun run lint:fix` for auto-fixable findings
 
 ## Known constraints
 
+- Extension icons are rendered only in `bun run build` and `bun run zip` (the `build:done` hook in `wxt.config.ts`). `bun run dev` does not create them.
 - `wxt.config.ts` has a placeholder Gecko ID (`grade-unboxing@example.com`). Replace it before signing for addons.mozilla.org.
 - The version appears in `package.json` and in the zip names in `README.md` (`grade-unboxing-<version>-chrome.zip`). A version bump must update both.
 - `.output/` holds old build zips. Remove them only when you no longer need them.
