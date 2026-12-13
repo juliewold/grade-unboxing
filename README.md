@@ -33,7 +33,7 @@ Browser extension (Chrome and Firefox, built with WXT) that hides grades on http
 ## Layout
 
 - `entrypoints/content/` content script entry and stylesheet
-- `lib/` grade detection, card sequencing, overlay animation, sound and confetti
+- `lib/` grade detection (`grades`, `histogram`, `wheel`), card sequencing (`sequence`), the roll and overlay (`case-animation`, `case-roll`), sound and confetti
 - `public/assets/grades/` grade card artwork
 - `public/icon/` extension icons
 - `wxt.config.ts` manifest settings
