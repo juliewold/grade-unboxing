@@ -8,7 +8,7 @@ Browser extension (Chrome and Firefox, built with WXT) that hides grades on http
 ## Installation
 
 1. Build the package: `bun run zip` (Chrome) or `bun run zip:firefox` (Firefox).
-2. Unzip `.output/grade-unboxing-1.2.0-chrome.zip` (or `...-firefox.zip`) into a folder.
+2. Unzip `.output/grade-unboxing-1.3.0-chrome.zip` (or `...-firefox.zip`) into a folder.
 3. Load the folder:
    - Chrome: `chrome://extensions` → enable "Developer mode" → "Load unpacked".
    - Firefox: `about:debugging#/runtime/this-firefox` → "Load Temporary Add-on…" → select `manifest.json` in the folder.
