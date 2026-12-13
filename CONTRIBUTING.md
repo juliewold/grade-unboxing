@@ -15,13 +15,14 @@ Run these from the repository root. Use `bun`, not `npm`.
 | Verify before you commit       | `bun run check`         |
 | Type check only                | `bun run compile`       |
 | Lint only (strict, type-aware) | `bun run lint`          |
+| Run unit tests                 | `bun run test`          |
 | Format (writes files)          | `bun run format`        |
 | Build Chrome                   | `bun run build`         |
 | Build Firefox                  | `bun run build:firefox` |
 
-`bun run check` must pass before any commit. It runs `tsrs --noEmit`, `oxlint --type-aware --deny-warnings .` and `oxfmt --check .`.
+`bun run check` must pass before any commit. It runs `tsrs --noEmit`, `oxlint --type-aware --deny-warnings .`, `oxfmt --check .` and the unit tests.
 
-There are no automated tests. The project relies on manual use in the browser. A build and a clean `check` do not prove that the animation or grade detection works on the live page.
+Unit tests use `bun:test` and sit next to the code as `lib/*.test.ts`. They cover the grade classification in `lib/grades.ts` and the card sequencing in `lib/sequence.ts`. They do not cover the DOM code (`lib/wheel.ts`, `lib/histogram.ts`, the content script). The `bun:test` types are declared in `lib/bun-test.d.ts`, which oxlint ignores. Tests do not prove that the animation or grade detection works on the live page, which still needs manual use in the browser.
 
 ## Layout
 
