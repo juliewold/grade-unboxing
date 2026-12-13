@@ -22,8 +22,6 @@ async function resolveFromScale(
       ?.querySelector<HTMLButtonElement>('button.statistikkButton') ?? null;
   const labels = statsButton ? await fetchScaleLabels(statsButton).catch(() => null) : null;
   if (labels === null) {
-    // oxlint-disable-next-line no-console -- diagnostic when the scale cannot be read
-    console.warn('Grade Unboxing: scale unknown, using pass/fail wheel');
     return { finalKey: 'fail', passAlternatives: fallbackAlternatives };
   }
   if (labels.some((label) => isLetterGrade(label.trim()))) {

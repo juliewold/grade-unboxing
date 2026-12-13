@@ -49,7 +49,6 @@ function slideDuration(delay: number): number {
   return Math.min(SLIDE_MAX_MS, Math.max(SLIDE_MIN_MS, Math.round(delay * SLIDE_RATIO)));
 }
 
-/** One animated roll of the card rail, from start to reveal and close. */
 export class CaseRoll {
   private readonly context: CaseRunContext;
   private readonly panel: HTMLElement;
