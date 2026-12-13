@@ -2,18 +2,21 @@ const HISTOGRAM_RENDER_TARGET = 'histogramPopup:popup';
 const JSON_STRING_PATTERN = /var jsonString\s*=\s*'(?<json>[^']*)'/u;
 const LABEL_PATTERN = /"x":\s*"(?<label>[^"]+)"/gu;
 
-function buildRequestBody(form: HTMLFormElement, button: HTMLButtonElement): URLSearchParams {
+export function buildRequestBody(
+  fields: Iterable<[string, FormDataEntryValue]>,
+  buttonId: string,
+): URLSearchParams {
   const body = new URLSearchParams();
-  for (const [name, value] of new FormData(form)) {
+  for (const [name, value] of fields) {
     if (typeof value === 'string') {
       body.append(name, value);
     }
   }
-  body.append('jakarta.faces.partial.ajax', 'true');
-  body.append('jakarta.faces.source', button.id);
-  body.append('jakarta.faces.partial.execute', button.id);
-  body.append('jakarta.faces.partial.render', HISTOGRAM_RENDER_TARGET);
-  body.append(button.id, button.id);
+  body.append('javax.faces.partial.ajax', 'true');
+  body.append('javax.faces.source', buttonId);
+  body.append('javax.faces.partial.execute', buttonId);
+  body.append('javax.faces.partial.render', HISTOGRAM_RENDER_TARGET);
+  body.append(buttonId, buttonId);
   return body;
 }
 
@@ -38,7 +41,7 @@ export async function fetchScaleLabels(statsButton: HTMLButtonElement): Promise<
   }
 
   const response = await fetch(form.action || location.href, {
-    body: buildRequestBody(form, statsButton),
+    body: buildRequestBody(new FormData(form), statsButton.id),
     credentials: 'same-origin',
     headers: { 'Faces-Request': 'partial/ajax', 'X-Requested-With': 'XMLHttpRequest' },
     method: 'POST',
