@@ -4,10 +4,12 @@ const PROCESSED_ATTRIBUTE = 'unboxed';
 export type OpenCaseHandler = (span: HTMLElement, realGrade: string) => void;
 
 function replaceGrade(span: HTMLElement, onOpen: OpenCaseHandler): void {
-  if (span.dataset[PROCESSED_ATTRIBUTE]) return;
+  if (span.dataset[PROCESSED_ATTRIBUTE] !== undefined) {
+    return;
+  }
   span.dataset[PROCESSED_ATTRIBUTE] = 'true';
 
-  const realGrade = span.textContent?.trim() ?? '';
+  const realGrade = span.textContent.trim();
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'gu-open-case-btn';
@@ -23,15 +25,17 @@ function replaceGrade(span: HTMLElement, onOpen: OpenCaseHandler): void {
 }
 
 export function observeGrades(onOpen: OpenCaseHandler): void {
-  const scan = () => {
-    document
-      .querySelectorAll<HTMLElement>(GRADE_SELECTOR)
-      .forEach((span) => replaceGrade(span, onOpen));
+  const scan = (): void => {
+    for (const span of document.querySelectorAll<HTMLElement>(GRADE_SELECTOR)) {
+      replaceGrade(span, onOpen);
+    }
   };
 
   let scanScheduled = false;
-  const scheduleScan = () => {
-    if (scanScheduled) return;
+  const scheduleScan = (): void => {
+    if (scanScheduled) {
+      return;
+    }
     scanScheduled = true;
     requestAnimationFrame(() => {
       scanScheduled = false;
@@ -41,8 +45,8 @@ export function observeGrades(onOpen: OpenCaseHandler): void {
 
   scan();
   new MutationObserver(scheduleScan).observe(document.body, {
+    characterData: true,
     childList: true,
     subtree: true,
-    characterData: true,
   });
 }

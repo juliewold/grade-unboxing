@@ -1,0 +1,102 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "eslint"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "error",
+    "perf": "error",
+    "style": "error"
+  },
+  "rules": {
+    "eqeqeq": ["error", "always"],
+    "curly": "error",
+    "no-console": "error",
+    "no-param-reassign": "error",
+    "no-shadow": "error",
+    "no-use-before-define": "error",
+    "no-implicit-coercion": "error",
+    "no-nested-ternary": "error",
+    "no-plusplus": "error",
+    "require-unicode-regexp": "error",
+    "prefer-named-capture-group": "error",
+    "max-depth": ["error", 3],
+    "max-params": ["error", 3],
+    "max-lines-per-function": [
+      "error",
+      {
+        "max": 60
+      }
+    ],
+    "complexity": ["error", 8],
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/no-unnecessary-condition": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "typescript/strict-boolean-expressions": "error",
+    "typescript/explicit-function-return-type": "error",
+    "typescript/explicit-member-accessibility": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/consistent-type-exports": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "unicorn/prefer-global-this": "error",
+    "unicorn/prefer-dom-node-append": "error",
+    "unicorn/no-array-for-each": "error",
+    "import/no-cycle": "error",
+    "import/no-default-export": "error",
+    "import/no-unassigned-import": [
+      "error",
+      {
+        "allow": ["**/*.css"]
+      }
+    ],
+    "import/no-anonymous-default-export": "error",
+    "promise/always-return": "error",
+    "promise/catch-or-return": "error",
+    "sort-keys": "error",
+    "sort-imports": [
+      "error",
+      {
+        "ignoreDeclarationSort": true,
+        "ignoreCase": true
+      }
+    ],
+    "no-void": "off",
+    "no-magic-numbers": "off",
+    "id-length": "off",
+    "one-var": "off",
+    "func-style": "off",
+    "no-ternary": "off",
+    "no-named-export": "off",
+    "group-exports": "off",
+    "exports-last": "off",
+    "prefer-default-export": "off",
+    "no-async-await": "off",
+    "prefer-await-to-then": "off",
+    "max-statements": "off",
+    "init-declarations": "off",
+    "class-methods-use-this": "off",
+    "prefer-readonly-parameter-types": "off",
+    "no-optional-chaining": "off",
+    "unicorn/no-null": "off",
+    "unicorn/no-array-reduce": "off",
+    "no-duplicate-imports": [
+      "error",
+      {
+        "allowSeparateTypeImports": true
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["entrypoints/**/*.ts", "wxt.config.ts", "commitlint.config.js"],
+      "rules": {
+        "import/no-default-export": "off",
+        "import/no-anonymous-default-export": "off"
+      }
+    }
+  ]
+}

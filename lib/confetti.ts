@@ -17,10 +17,10 @@ export function burstConfetti(target: HTMLElement, host: HTMLElement): void {
   const x = targetRect.left - hostRect.left + targetRect.width / 2;
   const y = targetRect.top - hostRect.top + targetRect.height / 2;
 
-  const pieces = Array.from({ length: PIECE_COUNT }, (_, i) => {
+  const pieces = Array.from({ length: PIECE_COUNT }, (_, index) => {
     const piece = document.createElement('div');
     piece.className = 'gu-confetti';
-    piece.style.background = COLORS[i % COLORS.length] ?? '';
+    piece.style.background = COLORS[index % COLORS.length] ?? '';
     piece.style.left = `${x}px`;
     piece.style.top = `${y}px`;
     piece.style.setProperty('--gu-dx', `${(Math.random() * 2 - 1) * SPREAD_X_PX}px`);
@@ -28,9 +28,13 @@ export function burstConfetti(target: HTMLElement, host: HTMLElement): void {
     piece.style.setProperty('--gu-fall', `${randomBetween(FALL_MIN_PX, FALL_RANGE_PX)}px`);
     piece.style.setProperty('--gu-spin', `${Math.random() * 720 - 360}deg`);
     piece.style.animationDelay = `${Math.random() * 0.06}s`;
-    host.appendChild(piece);
+    host.append(piece);
     return piece;
   });
 
-  setTimeout(() => pieces.forEach((piece) => piece.remove()), CLEANUP_DELAY_MS);
+  setTimeout(() => {
+    for (const piece of pieces) {
+      piece.remove();
+    }
+  }, CLEANUP_DELAY_MS);
 }

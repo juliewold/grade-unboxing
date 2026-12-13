@@ -1,33 +1,42 @@
-type WebkitWindow = Window & typeof globalThis & { webkitAudioContext?: typeof AudioContext };
+interface AudioGlobals {
+  AudioContext?: typeof AudioContext;
+  webkitAudioContext?: typeof AudioContext;
+}
 
 const TICK_DURATION_S = 0.06;
 const REVEAL_DURATION_S = 0.9;
 
+const audioGlobals: AudioGlobals = globalThis;
+
 export class CaseSound {
   private readonly context: AudioContext | null;
 
-  constructor() {
-    const AudioCtor = window.AudioContext ?? (window as WebkitWindow).webkitAudioContext;
-    this.context = AudioCtor ? new AudioCtor() : null;
+  public constructor() {
+    const AudioCtor = audioGlobals.AudioContext ?? audioGlobals.webkitAudioContext;
+    this.context = AudioCtor === undefined ? null : new AudioCtor();
   }
 
-  tick(): void {
+  public tick(): void {
     const ctx = this.context;
-    if (!ctx) return;
+    if (ctx === null) {
+      return;
+    }
     const now = ctx.currentTime;
     this.playNoiseClick(ctx, now);
     this.playToneClick(ctx, now);
   }
 
-  reveal(): void {
+  public reveal(): void {
     const ctx = this.context;
-    if (!ctx) return;
+    if (ctx === null) {
+      return;
+    }
     const now = ctx.currentTime;
     this.playBell(ctx, now);
     this.playMetallicOvertone(ctx, now);
   }
 
-  dispose(): void {
+  public dispose(): void {
     void this.context?.close();
   }
 
@@ -35,7 +44,9 @@ export class CaseSound {
     const length = Math.floor(ctx.sampleRate * 0.03);
     const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
     const data = buffer.getChannelData(0);
-    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    for (let i = 0; i < length; i += 1) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    }
 
     const source = ctx.createBufferSource();
     source.buffer = buffer;
