@@ -1,4 +1,5 @@
 import { CaseRoll } from './case-roll';
+import { CaseSound } from './sound';
 import { resolveWheel } from './wheel';
 
 const OVERLAY_HTML =
@@ -8,12 +9,20 @@ const OVERLAY_HTML =
   '<div class="gu-controls"><button class="gu-skip" type="button">Reveal</button></div>' +
   '</div>';
 
-async function playCase(overlay: HTMLElement, span: HTMLElement, realGrade: string): Promise<void> {
+interface PlayCaseInput {
+  readonly overlay: HTMLElement;
+  readonly span: HTMLElement;
+  readonly realGrade: string;
+  readonly sound: CaseSound;
+}
+
+async function playCase({ overlay, span, realGrade, sound }: PlayCaseInput): Promise<void> {
   const wheel = await resolveWheel(span, realGrade);
   if (!overlay.isConnected) {
+    sound.dispose();
     return;
   }
-  const roll = new CaseRoll({ overlay, realGrade, span, wheel });
+  const roll = new CaseRoll({ overlay, realGrade, sound, span, wheel });
   roll.start();
 }
 
@@ -27,5 +36,5 @@ export function openCase(span: HTMLElement, realGrade: string): void {
   overlay.innerHTML = OVERLAY_HTML;
   document.body.append(overlay);
 
-  void playCase(overlay, span, realGrade);
+  void playCase({ overlay, realGrade, sound: new CaseSound(), span });
 }

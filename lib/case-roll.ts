@@ -3,7 +3,7 @@ import { burstConfetti } from './confetti';
 import { cardImageUrl } from './grades';
 import type { CardKey } from './grades';
 import { buildSequence } from './sequence';
-import { CaseSound } from './sound';
+import type { CaseSound } from './sound';
 import type { Wheel } from './wheel';
 
 const START_DELAY_MS = 100;
@@ -20,6 +20,7 @@ export interface CaseRunContext {
   readonly span: HTMLElement;
   readonly realGrade: string;
   readonly wheel: Wheel;
+  readonly sound: CaseSound;
 }
 
 function requireElement(root: ParentNode, selector: string): HTMLElement {
@@ -59,7 +60,7 @@ export class CaseRoll {
   private readonly revealIndex: number;
   private readonly stepWidth: number;
   private readonly endStepMs: number;
-  private readonly sound = new CaseSound();
+  private readonly sound: CaseSound;
   private index = 0;
   private timer: number | undefined;
   private revealed = false;
@@ -85,6 +86,7 @@ export class CaseRoll {
 
     const [first, second] = this.railCards;
     this.stepWidth = first && second ? second.offsetLeft - first.offsetLeft : 0;
+    this.sound = context.sound;
     this.endStepMs = MIN_END_STEP_MS + Math.random() * (MAX_END_STEP_MS - MIN_END_STEP_MS);
   }
 
@@ -129,6 +131,8 @@ export class CaseRoll {
       return;
     }
     this.index += 1;
+    const delay = this.nextStepDelay();
+    this.rail.style.transition = `transform ${slideDuration(delay)}ms cubic-bezier(0.2, 0.8, 0.2, 1)`;
     this.centerOn(this.index);
     this.sound.tick();
 
@@ -136,8 +140,6 @@ export class CaseRoll {
       this.reveal();
       return;
     }
-    const delay = this.nextStepDelay();
-    this.rail.style.transition = `transform ${slideDuration(delay)}ms cubic-bezier(0.2, 0.8, 0.2, 1)`;
     this.timer = setTimeout(() => {
       this.advance();
     }, delay);
@@ -152,6 +154,7 @@ export class CaseRoll {
     this.centerOn(this.revealIndex);
 
     this.context.span.textContent = this.context.realGrade;
+    this.context.span.classList.add('gu-revealed');
     const finalCard = this.railCards[this.revealIndex];
     if (finalCard) {
       finalCard.classList.add('gu-card-selected');
