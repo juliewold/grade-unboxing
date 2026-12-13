@@ -26,11 +26,14 @@ Browser extension (Chrome and Firefox, built with WXT) that hides grades on http
 | `bun run zip`           | Package Chrome build                        |
 | `bun run zip:firefox`   | Package Firefox build and sources           |
 | `bun run compile`       | Type check                                  |
+| `bun run lint`          | Strict lint (oxlint, type-aware)            |
+| `bun run format`        | Format sources (oxfmt)                      |
+| `bun run check`         | Type check, lint and format check           |
 
 ## Layout
 
 - `entrypoints/content/` content script entry and stylesheet
-- `lib/` grade detection, card sequencing, overlay animation, sound and confetti
+- `lib/` grade detection (`grades`, `histogram`, `wheel`), card sequencing (`sequence`), the roll and overlay (`case-animation`, `case-roll`), sound and confetti
 - `public/assets/grades/` grade card artwork
 - `public/icon/` extension icons
 - `wxt.config.ts` manifest settings

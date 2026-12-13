@@ -2,38 +2,26 @@ export const LETTER_GRADES = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
 
 export const PASS_KEYS = ['passB', 'passG', 'passP', 'passGreidd', 'passApproved'] as const;
 
-export const CARD_KEYS = ['A', 'B', 'C', 'D', 'E', 'F', 'U', ...PASS_KEYS, 'fail'] as const;
-
 export type LetterGrade = (typeof LETTER_GRADES)[number];
 export type PassKey = (typeof PASS_KEYS)[number];
-export type CardKey = (typeof CARD_KEYS)[number];
 export type PassFailKey = PassKey | 'fail';
+export type CardKey = LetterGrade | PassFailKey;
 
-const PASS_TEXT_TO_KEY: readonly [RegExp, PassKey][] = [
-  [/^bestått$/i, 'passB'],
-  [/^greidd$/i, 'passGreidd'],
-  [/^passed$/i, 'passP'],
-  [/^(godkjent|godkjend)$/i, 'passG'],
-  [/^approved$/i, 'passApproved'],
+const PASS_TEXT_TO_KEY: ReadonlyArray<[RegExp, PassKey]> = [
+  [/^bestått$/iu, 'passB'],
+  [/^greidd$/iu, 'passGreidd'],
+  [/^passed$/iu, 'passP'],
+  [/^(?:godkjent|godkjend)$/iu, 'passG'],
+  [/^approved$/iu, 'passApproved'],
 ];
 
-const RESOLVED_TEXT_TO_KEY: readonly [RegExp, CardKey][] = [
+const RESOLVED_TEXT_TO_KEY: ReadonlyArray<[RegExp, CardKey]> = [
   ...PASS_TEXT_TO_KEY,
-  [/^(ikke|ikkje)\s+(godkjent|godkjend)$/i, 'fail'],
+  [/^(?:ikke|ikkje)\s+(?:godkjent|godkjend)$/iu, 'fail'],
 ];
 
-export function passKeyForScaleLabel(label: string): PassKey | null {
-  const text = label.trim();
-  const match = PASS_TEXT_TO_KEY.find(([pattern]) => pattern.test(text));
-  return match ? match[1] : null;
-}
-
-export function isLetterScaleLabel(label: string): boolean {
-  return (LETTER_GRADES as readonly string[]).includes(label.trim());
-}
-
-const NOT_PASS_TEXT = /^((ikke\s+bestått)|(ikkje\s+greidd)|fail|failed|stryk)$/i;
-const ENGLISH_FAIL_TEXT = /^(fail|failed)$/i;
+const NOT_PASS_TEXT = /^(?:ikke\s+bestått|ikkje\s+greidd|fail|failed|stryk)$/iu;
+const ENGLISH_FAIL_TEXT = /^(?:fail|failed)$/iu;
 
 export const NORWEGIAN_PASS_ALTERNATIVES: readonly PassKey[] = ['passB'];
 export const ENGLISH_PASS_ALTERNATIVES: readonly PassKey[] = ['passApproved', 'passP'];
@@ -43,6 +31,10 @@ export type GradeClassification =
   | { kind: 'resolved'; key: CardKey; passAlternatives: readonly PassKey[] }
   | { kind: 'scaleCheck'; passAlternatives: readonly PassKey[] };
 
+export function isLetterGrade(text: string): text is LetterGrade {
+  return (LETTER_GRADES as readonly string[]).includes(text);
+}
+
 export function isPassKey(key: CardKey): key is PassKey {
   return (PASS_KEYS as readonly string[]).includes(key);
 }
@@ -51,13 +43,20 @@ export function isPassFailKey(key: CardKey): key is PassFailKey {
   return isPassKey(key) || key === 'fail';
 }
 
+export function passKeyForScaleLabel(label: string): PassKey | null {
+  const text = label.trim();
+  const match = PASS_TEXT_TO_KEY.find(([pattern]) => pattern.test(text));
+  return match ? match[1] : null;
+}
+
 export function classifyGradeText(gradeText: string): GradeClassification | null {
-  const text = gradeText.trim().replace(/\s+/g, ' ');
+  const text = gradeText.trim().replaceAll(/\s+/gu, ' ');
   const resolved = RESOLVED_TEXT_TO_KEY.find(([pattern]) => pattern.test(text));
   if (resolved) {
+    const [, key] = resolved;
     const passAlternatives =
-      resolved[1] === 'fail' ? GODKJENT_PASS_ALTERNATIVES : NORWEGIAN_PASS_ALTERNATIVES;
-    return { kind: 'resolved', key: resolved[1], passAlternatives };
+      key === 'fail' ? GODKJENT_PASS_ALTERNATIVES : NORWEGIAN_PASS_ALTERNATIVES;
+    return { key, kind: 'resolved', passAlternatives };
   }
   if (NOT_PASS_TEXT.test(text)) {
     const passAlternatives = ENGLISH_FAIL_TEXT.test(text)
@@ -65,9 +64,10 @@ export function classifyGradeText(gradeText: string): GradeClassification | null
       : NORWEGIAN_PASS_ALTERNATIVES;
     return { kind: 'scaleCheck', passAlternatives };
   }
-  return (LETTER_GRADES as readonly string[]).includes(text)
-    ? { kind: 'resolved', key: text as LetterGrade, passAlternatives: NORWEGIAN_PASS_ALTERNATIVES }
-    : null;
+  if (isLetterGrade(text)) {
+    return { key: text, kind: 'resolved', passAlternatives: NORWEGIAN_PASS_ALTERNATIVES };
+  }
+  return null;
 }
 
 export function cardImageUrl(key: CardKey): `/assets/grades/grade-${CardKey}.svg` {
