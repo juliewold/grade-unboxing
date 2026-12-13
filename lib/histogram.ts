@@ -2,20 +2,38 @@ const HISTOGRAM_RENDER_TARGET = 'histogramPopup:popup';
 const JSON_STRING_PATTERN = /var jsonString\s*=\s*'(?<json>[^']*)'/u;
 const LABEL_PATTERN = /"x":\s*"(?<label>[^"]+)"/gu;
 
+export type FacesNamespace = 'javax' | 'jakarta';
+
+const DEFAULT_NAMESPACE: FacesNamespace = 'javax';
+
+export function detectFacesNamespace(names: Iterable<string>): FacesNamespace {
+  for (const name of names) {
+    if (name.startsWith('jakarta.faces.')) {
+      return 'jakarta';
+    }
+    if (name.startsWith('javax.faces.')) {
+      return 'javax';
+    }
+  }
+  return DEFAULT_NAMESPACE;
+}
+
 export function buildRequestBody(
   fields: Iterable<[string, FormDataEntryValue]>,
   buttonId: string,
 ): URLSearchParams {
   const body = new URLSearchParams();
-  for (const [name, value] of fields) {
+  const entries = [...fields];
+  for (const [name, value] of entries) {
     if (typeof value === 'string') {
       body.append(name, value);
     }
   }
-  body.append('javax.faces.partial.ajax', 'true');
-  body.append('javax.faces.source', buttonId);
-  body.append('javax.faces.partial.execute', buttonId);
-  body.append('javax.faces.partial.render', HISTOGRAM_RENDER_TARGET);
+  const namespace = detectFacesNamespace(entries.map(([name]) => name));
+  body.append(`${namespace}.faces.partial.ajax`, 'true');
+  body.append(`${namespace}.faces.source`, buttonId);
+  body.append(`${namespace}.faces.partial.execute`, buttonId);
+  body.append(`${namespace}.faces.partial.render`, HISTOGRAM_RENDER_TARGET);
   body.append(buttonId, buttonId);
   return body;
 }

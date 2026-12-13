@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { buildRequestBody } from './histogram';
+import { buildRequestBody, detectFacesNamespace } from './histogram';
 
 const BUTTON_ID = 'form:statsButton';
 
@@ -31,5 +31,24 @@ describe('buildRequestBody', () => {
     );
     expect(body.get('formField')).toBe('value');
     expect(body.has('upload')).toBe(false);
+  });
+
+  test('uses jakarta parameters when the page posts jakarta.faces fields', () => {
+    const body = buildRequestBody([['jakarta.faces.ViewState', 'abc']], BUTTON_ID);
+    expect(body.get('jakarta.faces.partial.ajax')).toBe('true');
+    expect(body.get('jakarta.faces.source')).toBe(BUTTON_ID);
+    expect(body.has('javax.faces.partial.ajax')).toBe(false);
+  });
+});
+
+describe('detectFacesNamespace', () => {
+  test('defaults to javax when no faces field is present', () => {
+    expect(detectFacesNamespace(['formField'])).toBe('javax');
+    expect(detectFacesNamespace([])).toBe('javax');
+  });
+
+  test('detects javax and jakarta from field names', () => {
+    expect(detectFacesNamespace(['javax.faces.ViewState'])).toBe('javax');
+    expect(detectFacesNamespace(['jakarta.faces.ViewState'])).toBe('jakarta');
   });
 });
